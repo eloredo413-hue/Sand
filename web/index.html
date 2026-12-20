@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Lost Corridors</title>
+<style>
+  :root { --gold: #e8c47c; --ink: #f3ece0; --dim: #a99d8a; --panel: rgba(14, 12, 10, 0.82); }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #000; color: var(--ink); font-family: Georgia, 'Times New Roman', serif; touch-action: none; overscroll-behavior: none; }
+  #game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+
+  .screen { position: fixed; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; z-index: 10; padding: 4vmin; }
+  .screen.dim { background: radial-gradient(ellipse at center, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0.85) 100%); }
+  #menu { background: linear-gradient(90deg, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.35) 55%, rgba(0,0,0,0.1) 100%); align-items: flex-start; padding-left: 7vw; }
+  h1 { font-weight: normal; letter-spacing: 0.32em; font-size: clamp(30px, 7.5vmin, 72px); margin: 0 0 0.1em; color: var(--ink); text-shadow: 0 0 30px rgba(232,196,124,0.35); }
+  .tag { color: var(--gold); letter-spacing: 0.4em; font-size: clamp(10px, 2vmin, 15px); text-transform: uppercase; margin-bottom: 5vmin; }
+  .btn { display: block; min-width: min(360px, 70vw); text-align: left; background: rgba(20,17,14,0.55); border: 1px solid rgba(232,196,124,0.35); padding: 2.2vmin 3vmin; margin: 1vmin 0; font-size: clamp(14px, 2.9vmin, 22px); letter-spacing: 0.08em; border-radius: 2px; transition: background .15s, border-color .15s; }
+  .btn:active, .btn:hover { background: rgba(232,196,124,0.18); border-color: var(--gold); }
+  .btn.primary { border-color: var(--gold); background: rgba(232,196,124,0.12); }
+  .panel { background: var(--panel); border: 1px solid rgba(232,196,124,0.25); padding: 4vmin 5vmin; max-width: 92vw; max-height: 92vh; overflow: auto; border-radius: 3px; box-shadow: 0 20px 60px rgba(0,0,0,0.6); text-align: center; }
+  .panel .btn { text-align: center; margin: 1.2vmin auto; }
+  h2 { font-weight: normal; letter-spacing: 0.15em; color: var(--gold); margin: 0 0 2vmin; font-size: clamp(18px, 4.2vmin, 34px); }
+  p { color: var(--dim); line-height: 1.5; }
+
+  #levelGrid { display: grid; grid-template-columns: repeat(3, minmax(150px, 1fr)); gap: 1.6vmin; margin: 2vmin 0 3vmin; }
+  .level { text-align: left; background: rgba(30,25,20,0.7); border: 1px solid rgba(232,196,124,0.3); padding: 1.8vmin 2.2vmin; border-radius: 2px; display: flex; flex-direction: column; gap: 0.4vmin; }
+  .level:active { background: rgba(232,196,124,0.2); }
+  .level .num { color: var(--gold); font-size: clamp(16px, 3.4vmin, 26px); }
+  .level .lname { font-size: clamp(13px, 2.6vmin, 18px); }
+  .level .lsub, .level .lbest { color: var(--dim); font-size: clamp(10px, 1.9vmin, 13px); font-style: italic; }
+  .level.locked { opacity: 0.38; cursor: default; }
+
+  .row { display: flex; gap: 1.5vmin; justify-content: center; align-items: center; margin: 1.5vmin 0; flex-wrap: wrap; }
+  .chip { padding: 1.4vmin 3vmin; border: 1px solid rgba(232,196,124,0.3); background: rgba(30,25,20,0.7); border-radius: 2px; }
+  .chip.on { border-color: var(--gold); background: rgba(232,196,124,0.25); color: #fff; }
+  input[type=range] { width: min(320px, 55vw); accent-color: var(--gold); }
+
+  #loading { background: #000; z-index: 30; }
+  #loadingText { letter-spacing: 0.25em; color: var(--dim); font-size: clamp(12px, 2.4vmin, 18px); }
+  .spinner { width: 34px; height: 34px; border: 2px solid rgba(232,196,124,0.2); border-top-color: var(--gold); border-radius: 50%; animation: spin 1s linear infinite; margin-bottom: 18px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* HUD */
+  #hud { position: fixed; inset: 0; display: none; pointer-events: none; z-index: 5; }
+  #hudTop { position: absolute; top: max(12px, env(safe-area-inset-top)); left: 0; right: 0; display: flex; justify-content: center; gap: 22px; font-size: clamp(12px, 2.4vmin, 18px); letter-spacing: 0.1em; text-shadow: 0 1px 4px #000; }
+  #hudTop span b { color: var(--gold); font-weight: normal; }
+  #hudLevel { position: absolute; left: 84px; top: max(16px, env(safe-area-inset-top)); color: var(--dim); font-style: italic; font-size: clamp(11px, 2vmin, 15px); text-shadow: 0 1px 4px #000; }
+  #minimap { position: absolute; right: max(14px, env(safe-area-inset-right)); top: 14px; border-radius: 50%; border: 1px solid rgba(232,196,124,0.45); box-shadow: 0 0 20px rgba(0,0,0,0.6); }
+  #staminaWrap { position: absolute; left: 50%; bottom: 7vh; width: 22vw; height: 4px; transform: translateX(-50%); background: rgba(255,255,255,0.12); border-radius: 2px; transition: opacity .4s; opacity: 0; }
+  #stamina { height: 100%; background: var(--gold); transform-origin: left; border-radius: 2px; }
+  #crosshair { position: absolute; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px; border-radius: 50%; background: rgba(255,255,255,0.45); }
+  .hbtn { position: absolute; pointer-events: auto; width: 13vmin; height: 13vmin; min-width: 56px; min-height: 56px; border-radius: 50%; border: 1px solid rgba(232,196,124,0.45); background: rgba(14,12,10,0.4); display: flex; align-items: center; justify-content: center; font-size: clamp(11px, 2.2vmin, 15px); letter-spacing: 0.08em; color: var(--ink); touch-action: none; }
+  .hbtn:active { background: rgba(232,196,124,0.3); }
+  .hbtn.off { opacity: 0.45; }
+  #btnPause { left: max(14px, env(safe-area-inset-left)); top: 12px; width: 52px; height: 52px; min-width: 0; min-height: 0; border-radius: 6px; font-size: 18px; }
+  #btnSprint { right: max(4vw, env(safe-area-inset-right)); bottom: 6vh; width: 17vmin; height: 17vmin; }
+  #btnFlash { right: calc(max(4vw, env(safe-area-inset-right)) + 19vmin); bottom: 5vh; }
+  #btnMap { right: max(4vw, env(safe-area-inset-right)); bottom: calc(6vh + 19vmin); }
+  body:not(.touch) #btnSprint, body:not(.touch) #btnFlash, body:not(.touch) #btnMap { display: none; }
+  #joy { position: fixed; display: none; width: 130px; height: 130px; margin: -65px 0 0 -65px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.25); background: radial-gradient(circle, rgba(255,255,255,0.08), rgba(255,255,255,0.02)); pointer-events: none; z-index: 6; }
+  #knob { position: absolute; left: 50%; top: 50%; width: 54px; height: 54px; border-radius: 50%; background: rgba(232,196,124,0.35); border: 1px solid rgba(232,196,124,0.7); transform: translate(-50%,-50%); }
+  #toast { position: fixed; left: 50%; top: 22%; transform: translate(-50%, -10px); opacity: 0; transition: opacity .35s, transform .35s; z-index: 8; pointer-events: none; font-size: clamp(14px, 3vmin, 24px); letter-spacing: 0.08em; text-align: center; text-shadow: 0 2px 10px #000, 0 0 2px #000; color: var(--ink); max-width: 80vw; }
+  #toast.show { opacity: 1; transform: translate(-50%, 0); }
+  #mapOverlay { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(0,0,0,0.55); z-index: 9; }
+  #bigmap { border: 1px solid rgba(232,196,124,0.4); border-radius: 3px; }
+  #btnMapClose { position: absolute; right: 4vw; top: 4vh; pointer-events: auto; }
+  #tutorial { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; z-index: 12; background: rgba(0,0,0,0.6); }
+  .keys { text-align: left; color: var(--ink); line-height: 1.8; font-size: clamp(12px, 2.5vmin, 17px); }
+  .keys b { color: var(--gold); font-weight: normal; display: inline-block; min-width: 9em; }
+  .big { font-size: clamp(34px, 9vmin, 70px); color: var(--ink); letter-spacing: 0.08em; margin: 1vmin 0; }
+  @media (max-aspect-ratio: 1/1) { #levelGrid { grid-template-columns: repeat(2, 1fr); } }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div id="loading" class="screen" style="display:flex"><div class="spinner"></div><div id="loadingText">Loading…</div></div>
+
+<div id="menu" class="screen">
+  <h1>LOST<br>CORRIDORS</h1>
+  <div class="tag">A labyrinth in six realms</div>
+  <button class="btn primary" id="btnPlay">Play</button>
+  <button class="btn" id="btnLevels">Select Map</button>
+  <button class="btn" id="btnSettings">Settings</button>
+</div>
+
+<div id="levels" class="screen dim">
+  <div class="panel">
+    <h2>Select Map</h2>
+    <div id="levelGrid"></div>
+    <button class="btn" id="btnLevelsBack">Back</button>
+  </div>
+</div>
+
+<div id="settings" class="screen dim">
+  <div class="panel">
+    <h2>Settings</h2>
+    <p>Graphics quality</p>
+    <div class="row"><button class="chip" data-q="low">Low</button><button class="chip" data-q="medium">Medium</button><button class="chip" data-q="high">High</button></div>
+    <p>Look sensitivity <span id="sensVal"></span></p>
+    <div class="row"><input id="sens" type="range" min="0.3" max="2.5" step="0.1"></div>
+    <div class="row"><button class="chip" id="btnSound">Sound: On</button></div>
+    <button class="btn" id="btnSettingsBack">Back</button>
+  </div>
+</div>
+
+<div id="pause" class="screen dim">
+  <div class="panel">
+    <h2>Paused</h2>
+    <p id="pauseInfo"></p>
+    <button class="btn primary" id="btnResume">Resume</button>
+    <button class="btn" id="btnRestart">Restart Map</button>
+    <button class="btn" id="btnPauseSettings">Settings</button>
+    <button class="btn" id="btnQuit">Main Menu</button>
+  </div>
+</div>
+
+<div id="win" class="screen dim">
+  <div class="panel">
+    <h2 id="winTitle">Labyrinth escaped</h2>
+    <div class="big" id="winTime">0:00</div>
+    <p id="winBest"></p>
+    <button class="btn primary" id="btnNext">Next Map</button>
+    <button class="btn" id="btnReplay">Play Again</button>
+    <button class="btn" id="btnWinMenu">Main Menu</button>
+  </div>
+</div>
+
+<div id="hud">
+  <div id="crosshair"></div>
+  <div id="hudLevel"></div>
+  <div id="hudTop"><span>Relics <b id="hudRelics">0/0</b></span><span>Time <b id="hudTime">0:00</b></span></div>
+  <canvas id="minimap"></canvas>
+  <div id="staminaWrap"><div id="stamina"></div></div>
+  <button class="hbtn" id="btnPause">❚❚</button>
+  <button class="hbtn" id="btnMap">MAP</button>
+  <button class="hbtn" id="btnFlash">LIGHT</button>
+  <button class="hbtn" id="btnSprint">RUN</button>
+</div>
+<div id="joy"><div id="knob"></div></div>
+<div id="toast"></div>
+<div id="mapOverlay"><canvas id="bigmap"></canvas><button class="btn" id="btnMapClose" style="min-width:0;width:auto">Close</button></div>
+
+<div id="tutorial">
+  <div class="panel">
+    <h2>How to play</h2>
+    <div class="keys">
+      <div><b>Left side of screen</b> drag to walk</div>
+      <div><b>Right side of screen</b> drag to look around</div>
+      <div><b>RUN</b> hold to sprint</div>
+      <div><b>LIGHT / MAP</b> flashlight and explored map</div>
+      <div><b>Keyboard</b> WASD · mouse · Shift · F · M · Esc</div>
+    </div>
+    <p>Collect every glowing relic to unseal the portal, then find your way out.</p>
+    <button class="btn primary" id="btnTutOk">Begin</button>
+  </div>
+</div>
+
+<script src="game.js"></script>
+</body>
+</html>
