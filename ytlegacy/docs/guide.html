@@ -1,0 +1,154 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+body{margin:0;font-family:system-ui,Segoe UI,Roboto,sans-serif;background:#f3f4f8;color:#1c2033;width:900px}
+header{background:linear-gradient(135deg,#23306b,#3a4fb0);color:#fff;padding:28px 32px}
+header h1{margin:0;font-size:29px} header p{margin:8px 0 0;opacity:.92;font-size:15.5px;line-height:1.45}
+.part{margin:26px 24px 4px;font-size:13px;font-weight:800;letter-spacing:.12em;color:#3a4fb0;text-transform:uppercase;display:flex;align-items:center;gap:10px}
+.part:after{content:"";flex:1;height:2px;background:#d5daf0}
+.step{display:flex;gap:24px;background:#fff;margin:14px 24px;padding:22px;border-radius:14px;box-shadow:0 2px 8px rgba(20,30,80,.08);align-items:center}
+.num{flex:0 0 46px;height:46px;border-radius:50%;background:#3a4fb0;color:#fff;font-size:22px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.txt{flex:1} .txt h2{margin:0 0 8px;font-size:20px} .txt p{margin:6px 0;font-size:15px;line-height:1.45}
+code{background:#eceffa;padding:2px 6px;border-radius:4px;font-size:13px}
+.box{background:#fff4e5;border-left:4px solid #e08a00;padding:14px 16px;margin:18px 24px;border-radius:8px;font-size:14.5px;line-height:1.5}
+.box h3{margin:0 0 6px;font-size:16px}
+.ok{background:#e9f7ef;border-left-color:#2e9b5f}
+.grid{display:flex;gap:0;margin:18px 24px;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(20,30,80,.08)}
+.grid div{flex:1;background:#fff;padding:14px 18px;font-size:14.5px;line-height:1.6}
+.grid h3{margin:0 0 4px;font-size:16px}
+.grid .yes h3{color:#2e7d4f} .grid .no{background:#fbf6f6} .grid .no h3{color:#b23b3b}
+table{border-collapse:collapse;width:100%} td{padding:5px 6px;vertical-align:top;border-top:1px solid #f0d9b0}
+td:first-child{font-weight:600;width:38%}
+footer{font-size:12px;color:#5c6280;padding:6px 32px 26px}
+svg{flex:0 0 auto}
+</style></head><body>
+<header><h1>Set up YouTube Legacy (YouTube 4.0.8 on a Galaxy S3)</h1>
+<p>You need a computer (Windows, Mac or Linux) on the <b>same Wi-Fi</b> as the phone. The computer runs a small server that gets videos from today's YouTube, and the phone app talks to it.</p></header>
+
+<div class="part">Part 1 · On the computer</div>
+
+<div class="step"><div class="num">1</div>
+<div class="txt"><h2>Install Python and ffmpeg</h2>
+<p><b>Python 3</b>: download it from <code>python.org</code>. On Windows, tick <b>"Add python.exe to PATH"</b> on the first install screen.</p>
+<p><b>ffmpeg</b> (recommended): from <code>ffmpeg.org</code>. On Windows you can also run <code>winget install ffmpeg</code>. Without it, some videos won't play.</p></div>
+<svg width="230" height="170" viewBox="0 0 230 170">
+<rect x="10" y="8" width="210" height="130" rx="8" fill="#2a2f45"/><rect x="18" y="16" width="194" height="114" fill="#fff"/>
+<rect x="18" y="16" width="194" height="20" fill="#e6e9f5"/><text x="26" y="30" font-size="10" fill="#333" font-family="sans-serif">Install Python 3</text>
+<rect x="30" y="50" width="16" height="16" fill="#3a4fb0" rx="2"/><path d="M33 58l4 4 7-8" stroke="#fff" stroke-width="2.4" fill="none"/>
+<text x="52" y="62" font-size="10.5" font-weight="bold" fill="#1c2033" font-family="sans-serif">Add python.exe to PATH</text>
+<rect x="26" y="46" width="180" height="24" fill="none" stroke="#e08a00" stroke-width="2" rx="4"/>
+<rect x="120" y="96" width="80" height="24" rx="4" fill="#3a4fb0"/><text x="139" y="112" font-size="11" fill="#fff" font-family="sans-serif">Install</text>
+<rect x="95" y="138" width="40" height="14" fill="#2a2f45"/><rect x="70" y="152" width="90" height="8" rx="3" fill="#2a2f45"/>
+</svg></div>
+
+<div class="step"><div class="num">2</div>
+<div class="txt"><h2>Unzip the server and start it</h2>
+<p>Unzip <code>ytlegacy-server.zip</code>. Then:</p>
+<p>• <b>Windows</b>: double-click <code>start-server.bat</code><br>• <b>Mac/Linux</b>: run <code>./start-server.sh</code> in a terminal</p>
+<p>A window opens and shows a line <b>"On the phone, enter: …"</b>. <b>Write that address down</b>. Keep the window open the whole time you watch.</p></div>
+<svg width="230" height="170" viewBox="0 0 230 170">
+<rect x="6" y="10" width="218" height="140" rx="6" fill="#11131c"/><rect x="6" y="10" width="218" height="18" rx="6" fill="#3b3f52"/><rect x="6" y="20" width="218" height="8" fill="#3b3f52"/>
+<text x="14" y="23" font-size="9" fill="#ddd" font-family="sans-serif">start-server.bat</text>
+<g font-family="monospace" font-size="8.6" fill="#c9d1d9">
+<text x="12" y="46">YT Legacy server 1.0 listening</text>
+<text x="12" y="58">on port 8080</text>
+<text x="12" y="80" fill="#7ee787">On the phone, enter:</text>
+<text x="12" y="94" fill="#ffd866" font-size="11" font-weight="bold">192.168.1.23:8080</text>
+<text x="12" y="120" fill="#8b949e">GET /feeds/api/videos?q=...</text>
+</g>
+<rect x="8" y="82" width="140" height="18" fill="none" stroke="#e08a00" stroke-width="2" rx="3"/>
+</svg></div>
+
+<div class="step"><div class="num">3</div>
+<div class="txt"><h2>Allow it through the firewall</h2>
+<p>If Windows asks <b>"Allow Python to communicate on these networks?"</b>, tick <b>Private networks</b> and click <b>Allow</b>. Otherwise the phone can't reach the server.</p></div>
+<svg width="230" height="150" viewBox="0 0 230 150">
+<rect x="12" y="10" width="206" height="130" rx="6" fill="#fff" stroke="#c9cee6" stroke-width="2"/>
+<rect x="12" y="10" width="206" height="24" rx="6" fill="#e6e9f5"/><rect x="12" y="26" width="206" height="8" fill="#e6e9f5"/>
+<path d="M28 15l10 4v7c0 6-5 9-10 11-5-2-10-5-10-11v-7z" fill="#3a4fb0"/>
+<text x="46" y="27" font-size="10" fill="#333" font-family="sans-serif">Windows Security</text>
+<text x="24" y="52" font-size="9.5" fill="#333" font-family="sans-serif">Allow Python on these networks:</text>
+<rect x="26" y="62" width="12" height="12" fill="#3a4fb0" rx="2"/><path d="M28 68l3 3 5-6" stroke="#fff" stroke-width="2" fill="none"/>
+<text x="44" y="72" font-size="9.5" font-weight="bold" fill="#1c2033" font-family="sans-serif">Private networks</text>
+<rect x="26" y="82" width="12" height="12" fill="#fff" stroke="#999" rx="2"/><text x="44" y="92" font-size="9.5" fill="#777" font-family="sans-serif">Public networks</text>
+<rect x="130" y="106" width="74" height="24" rx="4" fill="#3a4fb0"/><text x="153" y="122" font-size="11" fill="#fff" font-family="sans-serif">Allow</text>
+<rect x="127" y="103" width="80" height="30" fill="none" stroke="#e08a00" stroke-width="2" rx="6"/>
+</svg></div>
+
+<div class="part">Part 2 · On the Galaxy S3</div>
+
+<div class="step"><div class="num">4</div>
+<div class="txt"><h2>Allow "Unknown sources"</h2>
+<p>Open <b>Settings → Security</b> and tick <b>Unknown sources</b>. Tap <b>OK</b> on the warning.</p></div>
+<svg width="190" height="320" viewBox="0 0 190 320"><rect x="4" y="4" width="182" height="312" rx="22" fill="#222"/><rect x="13" y="30" width="164" height="262" fill="#f4f5f8"/>
+<rect x="13" y="30" width="164" height="34" fill="#2b2f3a"/><text x="22" y="52" fill="#fff" font-size="13" font-family="sans-serif">Security</text>
+<text x="22" y="84" font-size="10" fill="#3a4fb0" font-weight="bold" font-family="sans-serif">DEVICE ADMINISTRATION</text>
+<rect x="13" y="92" width="164" height="46" fill="#fff"/><text x="22" y="110" font-size="11" fill="#333" font-family="sans-serif">Device administrators</text>
+<rect x="13" y="140" width="164" height="58" fill="#e8ecfb"/>
+<text x="22" y="160" font-size="11.5" font-weight="bold" fill="#1c2033" font-family="sans-serif">Unknown sources</text>
+<text x="22" y="175" font-size="8.5" fill="#555" font-family="sans-serif">Allow installation of apps</text><text x="22" y="186" font-size="8.5" fill="#555" font-family="sans-serif">from sources other than Play</text>
+<rect x="150" y="158" width="16" height="16" fill="#3a4fb0" rx="2"/><path d="M153 166l4 4 7-8" stroke="#fff" stroke-width="2.4" fill="none"/>
+<rect x="15" y="142" width="160" height="54" fill="none" stroke="#e08a00" stroke-width="2.5"/>
+<rect x="13" y="200" width="164" height="46" fill="#fff"/><text x="22" y="220" font-size="11" fill="#333" font-family="sans-serif">Trusted credentials</text>
+<circle cx="95" cy="304" r="7" fill="none" stroke="#555" stroke-width="2"/></svg></div>
+
+<div class="step"><div class="num">5</div>
+<div class="txt"><h2>Install the patched app</h2>
+<p>Copy <code>YouTube-Legacy-4.0.8.apk</code> to the phone (USB cable, email or a download), open it from <b>My Files</b> or the notification, and tap <b>Install</b>.</p>
+<p>You'll get <b>two new icons</b>: <b>YouTube Legacy</b> and <b>YT Legacy setup</b>. Your normal YouTube app is left untouched.</p></div>
+<svg width="190" height="320" viewBox="0 0 190 320"><rect x="4" y="4" width="182" height="312" rx="22" fill="#222"/><rect x="13" y="30" width="164" height="262" fill="#1f3a5c"/>
+<g font-family="sans-serif" font-size="8.5" fill="#fff" text-anchor="middle">
+<rect x="26" y="52" width="40" height="40" rx="9" fill="#6c7a89"/><text x="46" y="104">Camera</text>
+<rect x="76" y="52" width="40" height="40" rx="9" fill="#4a9b6f"/><text x="96" y="104">Phone</text>
+<rect x="126" y="52" width="40" height="40" rx="9" fill="#8a6bb8"/><text x="146" y="104">Gallery</text>
+<rect x="22" y="126" width="148" height="84" rx="10" fill="none" stroke="#ffd866" stroke-width="2.5" stroke-dasharray="5 3"/>
+<circle cx="60" cy="156" r="21" fill="#3a4fb0"/><path d="M54 145l17 11-17 11z" fill="#fff"/><text x="60" y="191">YouTube</text><text x="60" y="201">Legacy</text>
+<circle cx="134" cy="156" r="21" fill="#e9ecf7"/><circle cx="134" cy="156" r="9" fill="none" stroke="#3a4fb0" stroke-width="4"/>
+<g stroke="#3a4fb0" stroke-width="4"><path d="M134 139v6M134 167v6M117 156h6M145 156h6"/></g><text x="134" y="191">YT Legacy</text><text x="134" y="201">setup</text>
+</g><circle cx="95" cy="304" r="7" fill="none" stroke="#555" stroke-width="2"/></svg></div>
+
+<div class="step"><div class="num">6</div>
+<div class="txt"><h2>Enter the server address and test it</h2>
+<p>Open <b>YT Legacy setup</b>. Type the address from step 2, for example <code>192.168.1.23:8080</code>, and tap <b>Test</b>.</p>
+<p>You should see <b>"OK: the server answered"</b>. If you see "Could not reach…", check the troubleshooting box below.</p></div>
+<svg width="190" height="320" viewBox="0 0 190 320"><rect x="4" y="4" width="182" height="312" rx="22" fill="#222"/><rect x="13" y="30" width="164" height="262" fill="#fff"/>
+<g font-family="sans-serif">
+<text x="22" y="58" font-size="14" font-weight="bold" fill="#1c2033">YT Legacy server</text>
+<text x="22" y="76" font-size="8" fill="#555">Type the address of the computer</text><text x="22" y="87" font-size="8" fill="#555">running the YT Legacy server…</text>
+<text x="22" y="114" font-size="11.5" fill="#1c2033">192.168.1.23:8080</text><rect x="22" y="119" width="146" height="2" fill="#3a4fb0"/>
+<rect x="22" y="132" width="44" height="26" rx="3" fill="#dde2f2"/><text x="32" y="149" font-size="10" fill="#1c2033">Test</text>
+<rect x="19" y="129" width="50" height="32" rx="5" fill="none" stroke="#e08a00" stroke-width="2.5"/>
+<rect x="72" y="132" width="96" height="26" rx="3" fill="#dde2f2"/><text x="78" y="149" font-size="9" fill="#1c2033">Save and restart</text>
+<rect x="22" y="172" width="146" height="34" rx="4" fill="#e9f7ef"/>
+<text x="28" y="186" font-size="8.5" fill="#2e7d4f" font-weight="bold">OK: the server answered</text><text x="28" y="198" font-size="8.5" fill="#2e7d4f">(ytlegacy 1.0).</text>
+</g><circle cx="95" cy="304" r="7" fill="none" stroke="#555" stroke-width="2"/></svg></div>
+
+<div class="step"><div class="num">7</div>
+<div class="txt"><h2>Save and start watching</h2>
+<p>Tap <b>Save and restart</b>. <b>YouTube Legacy</b> opens by itself a moment later with videos on the home screen. Search, open a video and press play.</p>
+<p>The first video can take a few seconds to start while the computer fetches it.</p></div>
+<svg width="190" height="320" viewBox="0 0 190 320"><rect x="4" y="4" width="182" height="312" rx="22" fill="#222"/><rect x="13" y="30" width="164" height="262" fill="#f1f1f1"/>
+<rect x="13" y="30" width="164" height="32" fill="#3a3a3a"/><circle cx="28" cy="46" r="8" fill="#3a4fb0"/><path d="M25 41l8 5-8 5z" fill="#fff"/>
+<text x="42" y="50" fill="#fff" font-size="11" font-family="sans-serif">Most popular</text>
+<rect x="154" y="38" width="16" height="16" rx="8" fill="none" stroke="#fff" stroke-width="2"/>
+<g font-family="sans-serif">
+<rect x="20" y="70" width="66" height="44" fill="#7a8fb5"/><rect x="92" y="74" width="78" height="7" fill="#333"/><rect x="92" y="86" width="56" height="6" fill="#888"/><rect x="92" y="97" width="40" height="5" fill="#aaa"/>
+<rect x="20" y="122" width="66" height="44" fill="#b58f7a"/><rect x="92" y="126" width="74" height="7" fill="#333"/><rect x="92" y="138" width="50" height="6" fill="#888"/><rect x="92" y="149" width="44" height="5" fill="#aaa"/>
+<rect x="20" y="174" width="66" height="44" fill="#7ab59a"/><rect x="92" y="178" width="70" height="7" fill="#333"/><rect x="92" y="190" width="58" height="6" fill="#888"/><rect x="92" y="201" width="36" height="5" fill="#aaa"/>
+<rect x="20" y="226" width="66" height="44" fill="#a87ab5"/><rect x="92" y="230" width="76" height="7" fill="#333"/><rect x="92" y="242" width="48" height="6" fill="#888"/><rect x="92" y="253" width="40" height="5" fill="#aaa"/>
+<circle cx="53" cy="92" r="11" fill="rgba(0,0,0,.45)"/><path d="M49 86l9 6-9 6z" fill="#fff"/>
+</g><circle cx="95" cy="304" r="7" fill="none" stroke="#555" stroke-width="2"/></svg></div>
+
+<div class="box"><h3>Troubleshooting</h3>
+<table>
+<tr><td>"Could not reach …" on Test</td><td>Both devices must be on the same Wi-Fi (not mobile data). Check the address, including <code>:8080</code>. Allow Python in the firewall (step 3). Some guest or school Wi-Fi blocks devices from seeing each other.</td></tr>
+<tr><td>Lists empty or "error" in the app</td><td>Look at the server window for a red error. Update yt-dlp: <code>python -m pip install -U yt-dlp</code>, then restart the server.</td></tr>
+<tr><td>"Confirm you're not a bot"</td><td>Export your YouTube cookies to <code>cookies.txt</code> and set <code>"cookies"</code> in <code>config.json</code>.</td></tr>
+<tr><td>Some videos won't play</td><td>Install ffmpeg and restart the server.</td></tr>
+<tr><td>Address changed after a router restart</td><td>Open <b>YT Legacy setup</b> again and enter the new address. A fixed IP for the PC in your router avoids this.</td></tr>
+</table></div>
+
+<div class="grid"><div class="yes"><h3>✔ Works</h3>Home feeds · Search and suggestions · Watching (360p) · Related videos · Channels, uploads and playlists · Comments</div>
+<div class="no"><h3>✘ Doesn't work</h3>Signing in (subscriptions, likes, history, uploads) · Captions · Live streams · TV pairing</div></div>
+
+<div class="box ok">The computer must stay on and the server window open while you use the app, because videos pass through it. Keep the patched APK for your own phone: it's still Google's app, so don't share it.</div>
+<footer>YT Legacy · full instructions in ytlegacy/README.md</footer>
+</body></html>
