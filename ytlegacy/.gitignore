@@ -1,0 +1,5 @@
+server/cache/
+server/config.json
+server/__pycache__/
+patcher/*.keystore
+*.apk

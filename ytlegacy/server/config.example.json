@@ -1,0 +1,14 @@
+{
+  "max_height": 360,
+  "max_comments": 30,
+  "transcode_baseline": false,
+  "cookies": "",
+  "cache_dir": "cache",
+  "standard_feeds": {
+    "most_popular": {"search": "music", "sp": "CAMSAggD"},
+    "recently_featured": {"search": "new music video", "sp": "CAISAggD"},
+    "most_viewed": {"search": "official video", "sp": "CAMSAggE"},
+    "top_rated": {"search": "best of", "sp": "CAESAggE"},
+    "most_discussed": {"search": "news today", "sp": "CAMSAggC"}
+  }
+}
