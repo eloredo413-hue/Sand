@@ -371,18 +371,48 @@ class Handler(BaseHTTPRequestHandler):
                 left -= len(chunk)
 
 
-def _iface_names():
-    names = []
+PROC_NET_DEV = "/proc/net/dev"
+PROC_NET_ARP = "/proc/net/arp"
+PROC_NET_ROUTE = "/proc/net/route"
+
+
+def _read_lines(path):
     try:
-        names = [n for _, n in socket.if_nameindex()]
+        with open(path) as f:
+            return f.read().splitlines()
+    except OSError:
+        return []
+
+
+def _iface_names():
+    """Interface names from /proc, which works on Android where netlink is restricted."""
+    names = []
+    for line in _read_lines(PROC_NET_DEV)[2:]:
+        if ":" in line:
+            names.append(line.split(":", 1)[0].strip())
+    try:
+        names += [n for _, n in socket.if_nameindex()]
     except (OSError, AttributeError):
         pass
-    if not names and os.path.isdir("/sys/class/net"):
-        try:
-            names = os.listdir("/sys/class/net")
-        except OSError:
-            pass
-    return names
+    return list(dict.fromkeys(names))
+
+
+def _is_up(name):
+    try:
+        with open("/sys/class/net/%s/operstate" % name) as f:
+            return f.read().strip() in ("up", "unknown")
+    except OSError:
+        return False
+
+
+def arp_neighbours(path=PROC_NET_ARP):
+    """[(ip, device)] for devices this phone has talked to on the local network."""
+    out = []
+    for line in _read_lines(path)[1:]:
+        parts = line.split()
+        if len(parts) >= 6 and parts[3] != "00:00:00:00:00:00":
+            out.append((parts[0], parts[5]))
+    return out
 
 
 def _iface_ipv4(name):
@@ -409,23 +439,30 @@ def iface_kind(name):
 
 
 def lan_addresses():
-    """[(ip, label)] for addresses the old phone can reach, hotspot first."""
+    """[(ip, label)] for addresses the other phone can reach, hotspot first."""
     found = {}
-    for name in _iface_names():
+    names = _iface_names()
+    for name in names:
         kind = iface_kind(name)
         ip = _iface_ipv4(name) if kind else None
         if ip and not ip.startswith("127."):
             found[ip] = "%s, %s" % (kind, name)
-    if not found:
-        try:
-            s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-            s.connect(("10.255.255.255", 1))
-            ip = s.getsockname()[0]
-            s.close()
-            if not ip.startswith("127."):
-                found[ip] = "default route"
-        except OSError:
-            pass
+
+    has_hotspot = any(v.startswith("hotspot") for v in found.values())
+    if not has_hotspot:
+        # Some Android versions hide interface addresses from apps. A device that joins the
+        # hotspot appears in the ARP table, and the hotspot's own address is the .1 of its subnet.
+        for ip, dev in arp_neighbours():
+            if iface_kind(dev) == "hotspot" and ip.count(".") == 3:
+                gw = ip.rsplit(".", 1)[0] + ".1"
+                found.setdefault(gw, "hotspot, %s" % dev)
+                has_hotspot = True
+    if not has_hotspot:
+        # Hotspot is switched on but nothing has connected yet: use Samsung's usual address.
+        for name in names:
+            if iface_kind(name) == "hotspot" and _is_up(name):
+                found.setdefault("192.168.43.1", "hotspot, %s (connect the other phone to confirm)" % name)
+                break
     return sorted(found.items(), key=lambda kv: (not kv[1].startswith("hotspot"), kv[0]))
 
 
