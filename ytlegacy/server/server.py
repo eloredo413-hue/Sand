@@ -463,6 +463,9 @@ def lan_addresses():
             if iface_kind(name) == "hotspot" and _is_up(name):
                 found.setdefault("192.168.43.1", "hotspot, %s (connect the other phone to confirm)" % name)
                 break
+    if not any(v.startswith("hotspot") for v in found.values()):
+        # Android hides the details needed to find it, so show the usual hotspot address.
+        found.setdefault("192.168.43.1", "hotspot, usual address: confirm with the S3's Wi-Fi Gateway")
     return sorted(found.items(), key=lambda kv: (not kv[1].startswith("hotspot"), kv[0]))
 
 
