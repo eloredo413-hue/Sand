@@ -102,7 +102,7 @@ const TEX = {
 
 // ---------------------------------------------------------------- level state
 let L = null; // current level runtime
-const player = { x: 0, z: 0, yaw: 0, pitch: 0, vx: 0, vz: 0, bob: 0, stepDist: 0, stamina: 1, radius: 0.33 };
+const player = { x: 0, z: 0, yaw: 0, pitch: 0, vx: 0, vz: 0, bob: 0, stepDist: 0, stamina: 1, radius: 0.33, bumpT: 0, breathT: 0, shake: 0, wasMoving: false };
 let mode = 'loading'; // loading | menu | playing | paused | won
 let elapsed = 0;
 
@@ -478,7 +478,7 @@ const mini = $('minimap'), mctx = mini.getContext('2d');
 const big = $('bigmap'), bctx = big.getContext('2d');
 let mapOpen = false;
 function toggleMap() { mapOpen = !mapOpen; $('mapOverlay').style.display = mapOpen ? 'flex' : 'none'; sound.click(); }
-function toggleFlash() { L.flash.visible = !L.flash.visible; sound.click(); $('btnFlash').classList.toggle('off', !L.flash.visible); }
+function toggleFlash() { L.flash.visible = !L.flash.visible; sound.flashClick(L.flash.visible); $('btnFlash').classList.toggle('off', !L.flash.visible); }
 
 function markExplored() {
   const { maze, explored } = L, pi = L.toIdx(player.x), pj = L.toIdx(player.z);
@@ -671,6 +671,26 @@ function update(dt, t) {
     const steps = 2, px = player.x, pz = player.z;
     for (let s = 0; s < steps; s++) { player.x += player.vx * dt / steps; player.z += player.vz * dt / steps; collide(); }
     const moved = Math.hypot(player.x - px, player.z - pz);
+    // walked into a wall: thud + small camera jolt
+    const spd = Math.hypot(player.vx, player.vz), intended = spd * dt;
+    player.bumpT -= dt;
+    player.freeRun = (player.freeRun || 0) + moved;
+    if (spd > 2.4 && moved < intended * 0.35 && player.bumpT <= 0 && player.freeRun > 1.2) {
+      player.bumpT = 0.7; player.freeRun = 0; player.shake = Math.min(1, spd / 5.4); sound.bump(player.shake);
+      player.vx *= 0.2; player.vz *= 0.2;
+    }
+    player.shake = Math.max(0, player.shake - dt * 4);
+    // heavy breathing once stamina runs low, fading as it recovers
+    player.breathT -= dt;
+    if (player.stamina < 0.7 && player.breathT <= 0) {
+      const tired = clamp((0.7 - player.stamina) / 0.7, 0, 1);
+      sound.breathe(tired);
+      player.breathT = sprinting ? 0.95 : 1.15 + (1 - tired) * 0.8;
+    }
+    // a last, softer footstep when coming to a stop
+    const isMoving = moved > dt * 0.4;
+    if (player.wasMoving && !isMoving && player.stepDist > 0.25) { player.stepDist = 0; sound.step(T.step, false); }
+    player.wasMoving = isMoving;
     player.bob += moved * (sprinting ? 2.2 : 2.6);
     player.stepDist += moved;
     if (player.stepDist > (sprinting ? 1.05 : 0.8)) { player.stepDist = 0; sound.step(T.step, sprinting); }
@@ -701,7 +721,8 @@ function update(dt, t) {
   // camera
   const bobAmt = mode === 'playing' ? Math.min(1, Math.hypot(player.vx, player.vz) / 3) : 0;
   camera.position.set(player.x + Math.cos(player.bob) * 0.025 * bobAmt, 1.62 + Math.abs(Math.sin(player.bob)) * 0.055 * bobAmt, player.z);
-  camera.rotation.set(player.pitch + Math.sin(player.bob * 2) * 0.004 * bobAmt, player.yaw, Math.cos(player.bob) * 0.004 * bobAmt);
+  const sh = player.shake * player.shake * 0.02;
+  camera.rotation.set(player.pitch + Math.sin(player.bob * 2) * 0.004 * bobAmt + (Math.random() - 0.5) * sh, player.yaw + (Math.random() - 0.5) * sh, Math.cos(player.bob) * 0.004 * bobAmt);
   // subtle flashlight sway
   L.flash.target.position.set(0.05 + Math.sin(t * 0.9) * 0.05 + Math.cos(player.bob) * 0.06 * bobAmt, -0.25 + Math.sin(t * 1.3) * 0.04, -4);
 
@@ -790,4 +811,4 @@ window.addEventListener('resize', sizeMaps); sizeMaps();
 // boot
 requestAnimationFrame(frame);
 goMenu();
-window.__game = { startLevel, LEVELS, get mode() { return mode; }, player, get L() { return L; }, win };
+window.__game = { sound, startLevel, LEVELS, get mode() { return mode; }, player, get L() { return L; }, win };

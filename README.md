@@ -25,12 +25,24 @@ You unlock each map by finishing the one before it. Your best time on each map i
 - three.js physically based rendering with ACES tone mapping, fog and environment reflections.
 - All textures are made in code when a map loads: albedo, normal, roughness/metalness and
   emissive maps for bricks, leaves, ice, sandstone, rusted metal, obsidian, flagstones, grass,
-  snow, sand, diamond plate and basalt. That keeps the APK small (about 220 KB).
+  snow, sand, diamond plate and basalt. That keeps the APK small (about 330 KB, sounds included).
 - A flashlight with a beam pattern and real-time shadows, a moving sun with shadows on the
   outdoor maps, and flickering torches that light the walls.
 - Floating dust, snow or embers, head bob, and a minimap that only shows the parts you've explored.
-- Sound is also made in code: ambience for each map, different footsteps for each surface,
-  and pickup and portal sounds.
+- Player sounds are real recordings: footsteps for each surface (stone, grass, snow, sand, metal
+  plate) that alternate left and right foot, never repeat the same clip twice in a row, and vary in
+  pitch. You also hear a thud when you run into a wall, heavy breathing when your stamina runs low,
+  a flashlight click, and pickup and portal sounds.
+- Every map has its own room echo: long and dark in the catacombs, bright in the ice caves,
+  almost none outdoors. Background ambience is made in code.
+- [Listen to a 25-second sound preview](docs/sound-preview.mp3)
+
+## Credits
+Sound effects: **"Impact Sounds" by [Kenney](https://kenney.nl)**, released under
+[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) (public domain: free for any use,
+including commercial use, and no attribution required). The license file is in
+`web/sounds/LICENSE-CC0.txt`. The files were taken from the CC0-licensed GitHub copy of the pack,
+`Boyquotes/kenney-impact-sounds-for-godot`.
 
 ## Controls
 - **Touch:** drag on the left half of the screen to walk and on the right half to look. Hold RUN to
@@ -57,7 +69,8 @@ then open `web/dist/index.html`.
 - `web/src/main.js`: game loop, level building, lighting, player movement and collision, HUD, menus
 - `web/src/textures.js`: procedural PBR texture generators
 - `web/src/maze.js`: maze generation (recursive backtracker with extra loops) and BFS
-- `web/src/audio.js`: Web Audio sound effects and ambience
+- `web/src/audio.js`: sound engine (sample playback, room reverb, breathing, ambience)
+- `web/src/samples.js`, `web/sounds/`: embedded CC0 sound samples
 - `android/`: manifest, `MainActivity` (full-screen WebView) and launcher icons
 - `tools/make-icon.js`: draws the launcher icon
 

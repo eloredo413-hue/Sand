@@ -4,7 +4,7 @@
   "private": true,
   "description": "Realistic 3D maze game (three.js) packaged as an Android APK",
   "scripts": {
-    "build": "esbuild src/main.js --bundle --minify --format=iife --target=es2019 --outfile=dist/game.js"
+    "build": "esbuild src/main.js --bundle --minify --format=iife --target=es2019 --loader:.ogg=binary --outfile=dist/game.js"
   },
   "dependencies": {
     "three": "0.170.0"

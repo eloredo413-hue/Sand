@@ -12,7 +12,7 @@ KEYSTORE="${KEYSTORE:-$ROOT/android/debug.keystore}"
 rm -rf "$OUT"; mkdir -p "$OUT/classes" "$OUT/assets" "$ROOT/release"
 
 echo "==> Bundling game (three.js + game code)"
-( cd "$ROOT/web" && npm install --no-audit --no-fund --silent && npx esbuild src/main.js --bundle --minify --format=iife --target=es2019 --outfile="$OUT/assets/game.js" --log-level=warning )
+( cd "$ROOT/web" && npm install --no-audit --no-fund --silent && npx esbuild src/main.js --bundle --minify --format=iife --target=es2019 --loader:.ogg=binary --outfile="$OUT/assets/game.js" --log-level=warning )
 cp "$ROOT/web/index.html" "$OUT/assets/index.html"
 
 echo "==> Compiling Java"
