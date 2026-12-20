@@ -1,0 +1,11 @@
+{
+  "name": "terravox",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Terravox: an original voxel sandbox for Android (three.js)",
+  "scripts": {
+    "build": "esbuild src/main.js --bundle --minify --format=iife --target=es2019 --loader:.ogg=binary --outfile=dist/game.js"
+  },
+  "dependencies": { "three": "0.170.0" },
+  "devDependencies": { "esbuild": "0.24.0" }
+}
