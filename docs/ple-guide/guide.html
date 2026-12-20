@@ -1,0 +1,67 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+body{margin:0;font-family:system-ui,Segoe UI,Roboto,sans-serif;background:#f4f6f5;color:#1d2a24;width:900px}
+header{background:#0f6b54;color:#fff;padding:26px 32px}
+header h1{margin:0;font-size:28px} header p{margin:6px 0 0;opacity:.9}
+.step{display:flex;gap:24px;background:#fff;margin:18px 24px;padding:22px;border-radius:14px;box-shadow:0 2px 8px rgba(0,0,0,.08);align-items:center}
+.num{flex:0 0 46px;height:46px;border-radius:50%;background:#0f6b54;color:#fff;font-size:22px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.txt{flex:1} .txt h2{margin:0 0 8px;font-size:20px} .txt p{margin:6px 0;font-size:15px;line-height:1.45}
+code{background:#eef3f1;padding:2px 6px;border-radius:4px;font-size:13px}
+.warn{background:#fff4e5;border-left:4px solid #e08a00;padding:12px 14px;margin:20px 24px;border-radius:8px;font-size:15px;line-height:1.45}
+.stop{background:#fdecec;border-left:4px solid #c62828}
+footer{font-size:12px;color:#5a6a63;padding:4px 32px 24px}
+</style></head><body>
+<header><h1>Fix: "UNKNOWN_KEY" on PLE (Galaxy S3, Android 4.0.4)</h1>
+<p>Goal: tell PLE to trust the key that signed the tweak catalog, then refresh.</p></header>
+
+<div class="step"><div class="num">1</div>
+<div class="txt"><h2>Open Settings in PLE</h2>
+<p>Tap the <b>≡</b> menu (top left) and choose <b>Settings</b>.</p></div>
+<svg width="200" height="330" viewBox="0 0 200 330"><rect x="4" y="4" width="192" height="322" rx="22" fill="#222"/><rect x="14" y="30" width="172" height="280" fill="#f2f6f4"/>
+<rect x="14" y="30" width="172" height="36" fill="#0f6b54"/><text x="56" y="54" fill="#fff" font-size="14" font-family="sans-serif">Browse</text><text x="22" y="54" fill="#fff" font-size="16">≡</text>
+<rect x="14" y="66" width="172" height="28" fill="#fff"/>
+<rect x="14" y="66" width="0" height="0"/>
+<rect x="14" y="100" width="172" height="34" fill="#fff"/><text x="24" y="122" font-size="13" fill="#333">Browse</text>
+<rect x="14" y="136" width="172" height="34" fill="#fff"/><text x="24" y="158" font-size="13" fill="#333">Installed tweaks</text>
+<rect x="14" y="172" width="172" height="34" fill="#dff0ea" stroke="#0f6b54" stroke-width="2"/><text x="24" y="194" font-size="13" font-weight="bold" fill="#0f6b54">Settings  ← tap</text>
+<rect x="14" y="208" width="172" height="34" fill="#fff"/><text x="24" y="230" font-size="13" fill="#333">Logs</text>
+</svg></div>
+
+<div class="step"><div class="num">2</div>
+<div class="txt"><h2>Open the Keychain under "Trusted signing keys"</h2>
+<p>Find the section <b>Trusted signing keys</b>. Tap <b>Keychain</b> (the key button). You'll see the built-in key <code>PLE Official</code> and any keys you added.</p></div>
+<svg width="200" height="330" viewBox="0 0 200 330"><rect x="4" y="4" width="192" height="322" rx="22" fill="#222"/><rect x="14" y="30" width="172" height="280" fill="#f2f6f4"/>
+<rect x="14" y="30" width="172" height="36" fill="#0f6b54"/><text x="22" y="54" fill="#fff" font-size="15">Settings</text>
+<text x="24" y="92" font-size="11" fill="#0f6b54" font-weight="bold">TRUSTED SIGNING KEYS</text>
+<rect x="14" y="100" width="172" height="34" fill="#fff"/><text x="24" y="122" font-size="12" fill="#333">PLE Official (built-in)</text>
+<rect x="14" y="142" width="172" height="34" fill="#dff0ea" stroke="#0f6b54" stroke-width="2"/><text x="24" y="164" font-size="13" font-weight="bold" fill="#0f6b54">Keychain  ← tap</text>
+<text x="24" y="200" font-size="10" fill="#555">Keychain lists keys PLE trusts</text>
+</svg></div>
+
+<div class="step"><div class="num">3</div>
+<div class="txt"><h2>Check the key ID, then add it from a .pub file</h2>
+<p>Get the <b>official</b> <code>.pub</code> file from the PLE project (not from the repo you're trying to use). It is one line: <code>ple-pubkey-v1 &lt;base64&gt; PLE Official</code>.</p>
+<p>Tap <b>Add key from .pub file</b> and pick it. Compare the key ID / fingerprint it shows with the one the catalog uses: <b>3dd84d01a5723754</b>.</p>
+<div class="warn stop"><b>Stop if they don't match.</b> If the ID differs, or you can't confirm it with the PLE project, do not add the key. That catalog isn't signed by the key PLE trusts.</div></div>
+<svg width="200" height="330" viewBox="0 0 200 330"><rect x="4" y="4" width="192" height="322" rx="22" fill="#222"/><rect x="14" y="30" width="172" height="280" fill="#f2f6f4"/>
+<rect x="14" y="30" width="172" height="36" fill="#0f6b54"/><text x="22" y="54" fill="#fff" font-size="15">Keychain</text>
+<rect x="14" y="76" width="172" height="58" fill="#fff" stroke="#bbb"/><text x="22" y="96" font-size="10" fill="#555">Key ID</text><text x="22" y="118" font-size="12" font-family="monospace" fill="#222">3dd84d01a5723754</text>
+<rect x="14" y="148" width="172" height="34" fill="#dff0ea" stroke="#0f6b54" stroke-width="2"/><text x="24" y="170" font-size="12" font-weight="bold" fill="#0f6b54">Add key from .pub file</text>
+<rect x="14" y="192" width="172" height="34" fill="#fff"/><text x="24" y="214" font-size="12" fill="#333">Remove key</text>
+<text x="20" y="250" font-size="9" fill="#777">Illustration. Check the exact</text><text x="20" y="262" font-size="9" fill="#777">screen on your phone.</text>
+</svg></div>
+
+<div class="step"><div class="num">4</div>
+<div class="txt"><h2>Refresh the repository</h2>
+<p>Go back to <b>Browse</b> and tap <b>Refresh</b>. "Last refresh failed" should be gone and the tweak list should fill in. Then search again.</p>
+<p>If it still fails, reboot the phone and try once more.</p></div>
+<svg width="200" height="330" viewBox="0 0 200 330"><rect x="4" y="4" width="192" height="322" rx="22" fill="#222"/><rect x="14" y="30" width="172" height="280" fill="#f2f6f4"/>
+<rect x="14" y="30" width="172" height="36" fill="#0f6b54"/><text x="22" y="54" fill="#fff" font-size="15">Browse</text>
+<text x="24" y="96" font-size="11" fill="#0f6b54" font-weight="bold">PLE OFFICIAL</text>
+<text x="24" y="116" font-size="11" fill="#2e7d32">Refreshed just now ✓</text>
+<rect x="14" y="132" width="172" height="34" fill="#dff0ea" stroke="#0f6b54" stroke-width="2"/><text x="24" y="154" font-size="13" font-weight="bold" fill="#0f6b54">Refresh  ← tap</text>
+<rect x="14" y="180" width="172" height="34" fill="#fff"/><text x="24" y="202" font-size="12" fill="#333">AccuWeather Revival</text>
+</svg></div>
+
+<div class="warn"><b>Last resort: Developer mode.</b> Settings → <b>Developer mode</b> lets PLE install packages signed by unknown keys, without checking them. Only use it if you trust where the tweaks come from, because a tweak can read HTTPS traffic from the apps it revives.</div>
+<footer>Illustrations are simplified mockups of PLE 0.1.3. Labels come from the app's strings. Verify the key ID with the PLE project before trusting a key.</footer>
+</body></html>
