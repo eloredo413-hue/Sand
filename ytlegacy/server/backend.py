@@ -6,6 +6,7 @@ for a shorter time and re-resolved on demand.
 """
 import os
 import re
+import shutil
 import threading
 import time
 
@@ -86,6 +87,19 @@ class YouTube:
         }
         if cfg.get("cookies"):
             self.base_opts["cookiefile"] = cfg["cookies"]
+        # YouTube's player challenges need a JavaScript runtime. yt-dlp only tries Deno by default,
+        # which Termux doesn't package, so enable whichever runtime is installed (Node.js on Termux).
+        self.js_runtime = None
+        for name, exe in (("deno", "deno"), ("node", "node"), ("bun", "bun"), ("quickjs", "qjs")):
+            path = shutil.which(exe)
+            if path:
+                self.base_opts["js_runtimes"] = {name: {"path": path}}
+                self.js_runtime = "%s (%s)" % (name, path)
+                break
+        try:
+            import yt_dlp_ejs  # noqa: F401  the challenge solver scripts, normally installed with pip
+        except ImportError:
+            self.base_opts["remote_components"] = ["ejs:github"]
 
     # -- low level ---------------------------------------------------------------------------
     def _extract(self, url, flat=False, items=None, extra=None):

@@ -36,6 +36,7 @@ DEFAULT_CONFIG = {
     "transcode_baseline": False,
     "cookies": "",
     "cache_dir": "cache",
+    "max_cache_mb": 1000 if "com.termux" in os.environ.get("PREFIX", "") else 2000,
     "standard_feeds": {
         "default": {"search": "music", "sp": "CAMSAggD"},
         "most_popular": {"search": "music", "sp": "CAMSAggD"},
@@ -312,6 +313,7 @@ class Handler(BaseHTTPRequestHandler):
                 ev = downloads[vid] = threading.Event()
         if owner:
             try:
+                prune_cache(cache, int(CONFIG.get("max_cache_mb") or 2000))
                 backend.download_merged(vid, spec, path)
             finally:
                 ev.set()
@@ -369,21 +371,79 @@ class Handler(BaseHTTPRequestHandler):
                 left -= len(chunk)
 
 
-def lan_addresses():
-    ips = set()
+def _iface_names():
+    names = []
     try:
+        names = [n for _, n in socket.if_nameindex()]
+    except (OSError, AttributeError):
+        pass
+    if not names and os.path.isdir("/sys/class/net"):
+        try:
+            names = os.listdir("/sys/class/net")
+        except OSError:
+            pass
+    return names
+
+
+def _iface_ipv4(name):
+    try:
+        import fcntl
+        import struct
         s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-        s.connect(("10.255.255.255", 1))
-        ips.add(s.getsockname()[0])
-        s.close()
-    except OSError:
-        pass
+        try:
+            packed = fcntl.ioctl(s.fileno(), 0x8915, struct.pack("256s", name[:15].encode()))  # SIOCGIFADDR
+        finally:
+            s.close()
+        return socket.inet_ntoa(packed[20:24])
+    except (OSError, ImportError):
+        return None
+
+
+def iface_kind(name):
+    n = name.lower()
+    if n.startswith(("swlan", "ap", "softap", "wlan1", "wifi_ap", "rndis", "bt-pan")):
+        return "hotspot"
+    if n.startswith(("wlan", "wl", "en", "eth")):
+        return "Wi-Fi/LAN"
+    return None  # lo, mobile data (rmnet, ccmni), VPN (tun) and the rest can't be reached by the phone
+
+
+def lan_addresses():
+    """[(ip, label)] for addresses the old phone can reach, hotspot first."""
+    found = {}
+    for name in _iface_names():
+        kind = iface_kind(name)
+        ip = _iface_ipv4(name) if kind else None
+        if ip and not ip.startswith("127."):
+            found[ip] = "%s, %s" % (kind, name)
+    if not found:
+        try:
+            s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+            s.connect(("10.255.255.255", 1))
+            ip = s.getsockname()[0]
+            s.close()
+            if not ip.startswith("127."):
+                found[ip] = "default route"
+        except OSError:
+            pass
+    return sorted(found.items(), key=lambda kv: (not kv[1].startswith("hotspot"), kv[0]))
+
+
+def prune_cache(cache, keep_mb):
+    """Delete the least recently used videos until the cache fits in keep_mb."""
     try:
-        for info in socket.getaddrinfo(socket.gethostname(), None, socket.AF_INET):
-            ips.add(info[4][0])
-    except OSError:
-        pass
-    return sorted(ip for ip in ips if not ip.startswith("127."))
+        files = [os.path.join(cache, f) for f in os.listdir(cache) if f.endswith(".mp4")]
+        files.sort(key=lambda f: os.stat(f).st_atime)
+        total = sum(os.path.getsize(f) for f in files)
+        while files and total > keep_mb * 1024 * 1024:
+            f = files.pop(0)
+            total -= os.path.getsize(f)
+            os.remove(f)
+    except OSError as e:
+        sys.stderr.write("cache cleanup: %s\n" % e)
+
+
+IS_TERMUX = "com.termux" in os.environ.get("PREFIX", "")
 
 
 def main():
@@ -407,10 +467,21 @@ def main():
     srv = ThreadingHTTPServer((a.bind, a.port), Handler)
     srv.daemon_threads = True
     print("YT Legacy server %s listening on port %d" % (VERSION, a.port))
-    for ip in lan_addresses() or ["<this computer's IP>"]:
-        print("  On the phone, enter:  %s:%d" % (ip, a.port))
+    addrs = lan_addresses()
+    for ip, label in addrs:
+        print("  On the phone, enter:  %s:%d   (%s)" % (ip, a.port, label))
+    if not addrs:
+        print("  No Wi-Fi or hotspot address found. Connect this device to Wi-Fi or turn on its hotspot,")
+        print("  then restart the server.")
+    if not a.mock:
+        if not backend.js_runtime:
+            print("  WARNING: no JavaScript runtime found, so most videos won't play. Install Node.js"
+                  + ("  (pkg install nodejs)" if IS_TERMUX else " or Deno."))
+        else:
+            print("  JavaScript runtime: " + backend.js_runtime)
     if not shutil.which("ffmpeg"):
         print("  (ffmpeg not found: videos without a 360p MP4 file won't play. Install ffmpeg to fix.)")
+    print("  Press Ctrl+C to stop.")
     try:
         srv.serve_forever()
     except KeyboardInterrupt:
